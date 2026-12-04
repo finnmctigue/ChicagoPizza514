@@ -1,0 +1,29 @@
+Model ID,Model,Feature set,Training,Parameters,Threshold,ROC AUC,Precision top 10%,Training seconds
+0,Decision tree,A: history,Original,"{'criterion': 'gini', 'max_depth': 4, 'min_samples_leaf': 1, 'min_samples_split': 20}",0.20786516853932585,0.5983658743633278,0.20689655172413793,0.2663907000096515
+1,Decision tree,A: history,Undersampled,"{'criterion': 'entropy', 'max_depth': 8, 'min_samples_leaf': 1, 'min_samples_split': 2}",0.14285714285714285,0.5414367572156197,0.06896551724137931,0.22095489996718243
+2,Decision tree,B: history + reviews,Original,"{'criterion': 'entropy', 'max_depth': 4, 'min_samples_leaf': 1, 'min_samples_split': 2}",0.34,0.5158106960950763,0.1724137931034483,0.3741477000294253
+3,Decision tree,B: history + reviews,Undersampled,"{'criterion': 'gini', 'max_depth': 4, 'min_samples_leaf': 20, 'min_samples_split': 2}",0.4,0.5632427843803056,0.13793103448275862,0.2707839999930002
+4,Bagging,A: history,Original,"{'max_samples': 0.2, 'n_estimators': 80}",0.19880202129814975,0.6120543293718166,0.27586206896551724,1.578736099996604
+5,Bagging,A: history,Undersampled,"{'max_samples': 0.2, 'n_estimators': 80}",0.5344696969696969,0.5757109507640068,0.1724137931034483,1.3325143999536522
+6,Bagging,B: history + reviews,Original,"{'max_samples': 0.5, 'n_estimators': 80}",0.21720817694281366,0.6495118845500849,0.3448275862068966,2.02708980004536
+7,Bagging,B: history + reviews,Undersampled,"{'max_samples': 0.2, 'n_estimators': 30}",0.5333333333333333,0.5903013582342954,0.13793103448275862,1.3253889000043273
+8,Random forest,A: history,Original,"{'criterion': 'gini', 'max_depth': 6, 'n_estimators': 80}",0.15520283573852917,0.6107809847198642,0.3103448275862069,1.9350689999992028
+9,Random forest,A: history,Undersampled,"{'criterion': 'gini', 'max_depth': 6, 'n_estimators': 80}",0.5441774818236248,0.5961375212224108,0.1724137931034483,1.7460736999637447
+10,Random forest,B: history + reviews,Original,"{'criterion': 'gini', 'max_depth': 12, 'n_estimators': 30}",0.20511904761904762,0.6098790322580645,0.20689655172413793,1.9934567000018433
+11,Random forest,B: history + reviews,Undersampled,"{'criterion': 'gini', 'max_depth': 6, 'n_estimators': 30}",0.576267387583177,0.5792657045840407,0.20689655172413793,1.7158661000430584
+12,Gradient boosting,A: history,Original,"{'learning_rate': 0.05, 'max_depth': 2, 'n_estimators': 80}",0.19164506909703063,0.5872771646859083,0.20689655172413793,1.808546699990984
+13,Gradient boosting,A: history,Undersampled,"{'learning_rate': 0.05, 'max_depth': 3, 'n_estimators': 30}",0.5085856526374002,0.6134868421052632,0.10344827586206896,1.3238055999972858
+14,Gradient boosting,B: history + reviews,Original,"{'learning_rate': 0.05, 'max_depth': 3, 'n_estimators': 30}",0.13559780749466852,0.5734295415959253,0.20689655172413793,2.809147799969651
+15,Gradient boosting,B: history + reviews,Undersampled,"{'learning_rate': 0.05, 'max_depth': 3, 'n_estimators': 30}",0.5220702907214485,0.598312818336163,0.06896551724137931,1.704434500017669
+16,XGBoost,A: history,Original,"{'learning_rate': 0.1, 'max_depth': 2, 'n_estimators': 30}",0.14803090691566467,0.6012308998302207,0.2413793103448276,2.5811643000342883
+17,XGBoost,A: history,Undersampled,"{'learning_rate': 0.1, 'max_depth': 3, 'n_estimators': 80}",0.4193825125694275,0.578894312393888,0.20689655172413793,2.3695697000366636
+18,XGBoost,B: history + reviews,Original,"{'learning_rate': 0.05, 'max_depth': 2, 'n_estimators': 30}",0.16357620060443878,0.6073853989813244,0.20689655172413793,3.117504700028803
+19,XGBoost,B: history + reviews,Undersampled,"{'learning_rate': 0.1, 'max_depth': 2, 'n_estimators': 80}",0.35394516587257385,0.5334783531409168,0.1724137931034483,2.9150392000447027
+20,Logistic regression,A: history,Original,"{'penalty': 'l2', 'solver': 'liblinear', 'C': 0.02, 'max_iter': 1000}",0.38159207208812057,0.5938030560271647,0.3103448275862069,0.025258799956645817
+21,Logistic regression,A: history,Undersampled,"{'penalty': 'l2', 'solver': 'liblinear', 'C': 0.02, 'max_iter': 1000}",0.5784801484411365,0.656409168081494,0.2413793103448276,0.019370800000615418
+22,Logistic regression,B: history + reviews,Original,"{'penalty': 'l2', 'solver': 'liblinear', 'C': 0.02, 'max_iter': 1000}",0.2680562700307777,0.5897707979626485,0.3103448275862069,0.049748399993404746
+23,Logistic regression,B: history + reviews,Undersampled,"{'penalty': 'l2', 'solver': 'liblinear', 'C': 0.02, 'max_iter': 1000}",0.5572185877039235,0.6465407470288626,0.13793103448275862,0.024355300003662705
+24,Neural network,A: history,Original,"{'hidden_layer_sizes': (10, 5, 2), 'learning_rate_init': 0.001, 'activation': 'logistic', 'batch_size': 128, 'max_iter': 1000}",0.19070548397296264,0.6236205432937181,0.3103448275862069,15.103776599979028
+25,Neural network,A: history,Undersampled,"{'hidden_layer_sizes': (10, 5, 2), 'learning_rate_init': 0.001, 'activation': 'logistic', 'batch_size': 256, 'max_iter': 1000}",0.5452888639351611,0.6850594227504244,0.3103448275862069,6.007949599996209
+26,Neural network,B: history + reviews,Original,"{'hidden_layer_sizes': (10, 5, 2), 'learning_rate_init': 0.001, 'activation': 'logistic', 'batch_size': 128, 'max_iter': 1000}",0.1769711846543174,0.6230899830220713,0.2413793103448276,14.937235800025519
+27,Neural network,B: history + reviews,Undersampled,"{'hidden_layer_sizes': (10, 5, 2), 'learning_rate_init': 0.001, 'activation': 'logistic', 'batch_size': 128, 'max_iter': 1000}",0.4882632357742988,0.6532258064516128,0.20689655172413793,6.304299800016452

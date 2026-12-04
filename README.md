@@ -144,3 +144,224 @@ The export uses the verified processed tables and validates keys, counts, and
 monthly review membership. Read IDs/ZIPs as strings; the analysis script provides
 an example. The final CSVs and generated analysis outputs stay local and are
 ignored by Git. Their preparation audit is `data/reports/final_data_build_audit.json`.
+
+## Main process file guide
+
+The main workflow uses these files in roughly execution order. Large raw and
+derived data files are local inputs/outputs and may not be tracked by Git.
+
+| Stage | Files | Role |
+| --- | --- | --- |
+| Source data | `meta-Illinois.json`, `review-Illinois.json`, `Food_Inspections_20261103.csv` | Original Google metadata, Google reviews, and Chicago inspections. |
+| Yelp coverage check | `yelp_academic_dataset_business.json` | Determines whether Yelp contributes eligible Chicago restaurants; currently none. Dependent Yelp files are not integrated. |
+| Initial profiling | `analyze_merge_inputs.py`, `profile_current_datasets.py` | Inspect source structure, counts, coverage, and data quality. The earlier pizza-specific profile is not the accepted all-restaurant cohort. |
+| Integration | `build_initial_merge.py` | Applies scope filters, matches businesses, deduplicates reviews, and builds monthly data. |
+| Integration testing | `test_initial_merge.py` | Tests matching, eligibility, and processing rules. |
+| Independent verification | `verify_initial_merge.py` | Reconciles business links, source inspections, and monthly aggregates. |
+| Integrated-data exploration | `pizza.ipynb` | Previews processed datasets and matching evidence. |
+| Final dataset preparation | `prepare_final_data.py` | Produces the two final CSVs, data dictionary, and build audit. |
+| Descriptive analysis | `data/final data/descriptive_analysis.ipynb`, `data/final data/descriptive_analysis.py` | Summaries, missingness checks, tables, and charts. |
+
+### Principal processed datasets
+
+Under `data/processed/initial_exact/`:
+
+- `chicago_restaurants.parquet`
+- `chicago_restaurant_reviews.parquet`
+- `chicago_restaurant_inspections.parquet`
+- `restaurant_inspection_crosswalk.csv`
+- `restaurant_month.parquet` and `restaurant_month.csv`
+- `monthly_eligibility_audit.csv`
+- `place_scope_audit.parquet` and `inspection_scope_audit.parquet`
+- `filter_audit.json`
+
+See the Outputs table above for each file's grain and purpose.
+
+### Final analytical inputs
+
+- `data/final data/cleaned_restaurants.csv`
+- `data/final data/reviews.csv`
+
+### Main validation records
+
+- `data/reports/initial_merge_audit.json`
+- `data/reports/initial_merge_accepted_links.csv`
+- `data/reports/initial_merge_verification.json`
+- `data/reports/final_data_build_audit.json`
+
+### Documentation and plans
+
+- [README.md](README.md): workflow and reproduction instructions.
+- [merge_plan.md](merge_plan.md): integration design.
+- [instructions.txt](instructions.txt): original matching guidance.
+- [dataset_description.txt](<data/final data/dataset_description.txt>): provenance, preparation, and attribute dictionary.
+- [modeling_progress.md](modeling_progress.md): brief progress summary.
+- [integration_feature_engineering_details.md](integration_feature_engineering_details.md): detailed integration and feature documentation, plus the proposed NLTK VADER workflow.
+
+Text-mining and model-training scripts have not yet been implemented.
+`engineer_text_features.py` is a proposed script described in the detailed
+document, not an existing pipeline file.
+
+### Archived early reports
+
+Historical profiling output and the outdated report generator are preserved in
+[archive/early_reports](archive/early_reports/README.md). These files are outside
+the main workflow; their project-status narrative predates the completed merge.
+The current source profile and required build/verification audits remain in
+`data/reports/`.
+
+## Secondary fuzzy-matched dataset
+
+Run all cells in [secondary_clean.ipynb](secondary_clean.ipynb) to generate
+`secondary_data.csv` in the project root. This is a separate restaurant-level
+dataset that preserves the original exact links and adds unambiguous fuzzy
+matches from the same scoped Google restaurant population. Original cleaned
+files and monthly outputs are not overwritten.
+
+The missing-address December 2, 2026 build contains **805 restaurants**: the original
+252 exact matches plus **553 additional fuzzy matches**, including **43** with
+different normalized street addresses. Its 85 columns summarize **307,885
+reviews**, including **289,335** within the selected observed episode periods,
+after excluding four conflicting review records. Compared with the previous
+790-restaurant distance-policy build, the missing-address policy added **15** restaurants
+and removed **none**; all previously selected inspection records are unchanged.
+All 15 additions have a Google unit missing from the inspection records and meet
+the stronger missing-field evidence requirements. No scoped Google addresses
+were recovered by the missing-ZIP parser in this snapshot. Accepted restaurants
+total **686 at 25 meters**, **785 at 50 meters**, and **805 at 100 meters**.
+The selected export contains 99 matches in the 25–50-meter band and 20 in the
+50–100-meter band, all passing the stronger extended-distance evidence checks.
+None of the accepted episodes triggered the maximum-minus-median coordinate
+diagnostic flag. Shared Google addresses occur for **194 accepted restaurants**;
+unresolved Google competitors blocked **778 candidate pairs** at the expanded
+search radius (not necessarily distinct restaurants).
+Across the raw source, **2,203 licenses** were split into multiple episodes;
+**114 accepted restaurants** use episodes from those split licenses. The 805
+accepted episodes cover **798 distinct licenses**, demonstrating why license
+alone is no longer a unique key. All notebook code
+cells executed successfully, and the primary cohort's counts and aggregate
+values reconciled with the original restaurant export.
+
+The secondary policy allows Google and inspection street strings to differ.
+It requires a minimum fuzzy name score of 90/100 across every DBA and nonblank
+AKA in the selected business episode, consistent known ZIP/unit values, and
+stable episode location. Under `secondary_fuzzy_v6_missing_address`, changing license
+histories are split chronologically on name-family, location/facility changes,
+or observations following a terminal status. Same-date identity conflicts are
+isolated and excluded. Returning identities are not merged across intervening
+businesses, and missing AKA values alone do not cause splits.
+
+Priority 3 replaces blanket Google-place address uniqueness with competitor
+checks. Multiple Google listings at the same street can be accepted when their
+business names or explicit unit identifiers distinguish them. Every other Google
+listing at the address is checked, including nonrestaurants and listings that
+fail other eligibility rules. Similar or fully contained names, missing names,
+or conflicting metadata remain blocking unless reliable explicit unit evidence
+distinguishes the listing; conflicting metadata always blocks. Different unit
+identifiers must be the same kind (unit versus unit or floor versus floor), and
+missing units do not establish a distinction. No competitor is dismissed solely
+because its coordinates or dated reviews are missing.
+
+Priority 1's period safeguards now compare episodes: other episodes at the
+inspection address must have nonoverlapping observed inspection intervals.
+Shared endpoint dates count as overlap; invalid competing license IDs remain
+blocking. Each fuzzy candidate also requires at least one eligible dated review
+in its selected episode period.
+Multiple eligible candidates are excluded rather than resolved by
+choosing the highest score. The notebook documents the scoring algorithm and
+all retained safeguards.
+
+The inspection-episode overlap rule remains unchanged. Consequently, this Google
+address change does not automatically admit simultaneous food-court operators
+whose inspection periods overlap at the same inspection street.
+
+Priority 4 compares **25, 50, and 100 meters** and exports the 100-meter scenario
+with stronger corroboration for any match whose maximum event distance exceeds
+25 meters: minimum name similarity **95/100**, matching house number/suffix, and
+street similarity **90/100**. Known ZIP/unit consistency and the other safeguards
+still apply.
+Every inspection in the selected episode must be within the scenario limit;
+no distant records are discarded to rescue a match. The archived priority 4 run
+reproduced its previous 25-meter cohort; the current run compares all three
+distances under the revised missing-address policy. Each scenario resolves ambiguity separately,
+so widening the radius can also remove previously unambiguous matches.
+
+The selected 100-meter policy is exploratory, not a statistically validated
+optimal radius. Distance bands and all newly accepted links need review. A
+`coordinate_outlier_flag` identifies episodes whose maximum event distance
+exceeds their median by more than 25 meters; this is a diagnostic policy, not a
+calibrated statistical outlier test.
+
+Priority 5 permits missing ZIP/unit information only with stronger supporting
+evidence: **95/100 name similarity**, **95/100 street similarity**, the same house
+number/suffix, and **all inspections within 25 meters**. Known conflicting values
+still block acceptance, and malformed supplied values are not treated as missing.
+Both sources omitting a unit retains the prior unreported-unit convention rather
+than asserting verified equality. Missing units never distinguish same-name
+competing listings.
+
+A Google address with an explicit Chicago/IL locality but no ZIP may be recovered
+if its street parses unambiguously. Unknown building prefixes, ranges, malformed
+ZIPs, and unclear unit layouts are not guessed. Original values remain available,
+and missing ZIPs/units are not filled from the other source. Within a license
+episode, blank optional fields no longer cause artificial splits, but accumulated
+known values must stay consistent: a missing record cannot bridge two different
+known units or ZIPs. This may change episode boundaries and aggregate coverage.
+
+`secondary_data.csv` contains one row per accepted Google restaurant and selected
+license episode, matching evidence, episode-only inspection summaries, and
+summaries of eligible deduplicated reviews. `license_episode_id` is the unique
+inspection-side key; different accepted episodes can share a license number.
+Multiple eligible episodes for one Google place remain ambiguous and excluded.
+`match_method` distinguishes `preserved_exact` from `accepted_fuzzy`, and new
+fuzzy links have `manual_review_required=True`. Their scores are policy-based
+similarities, not calibrated confidence probabilities. Review text remains in
+the scoped review Parquet file: join its `source_place_id` to the CSV's `gmap_id`.
+Original monthly eligibility flags do not apply to the new fuzzy cohort.
+
+The CSV records `license_episode_id`, `episode_number`, `license_episode_count`,
+`episode_boundary_reason`, `observed_period_start`, `observed_period_end`, and
+competitor counts/evidence in `competing_episode_periods_json`. `period_review_count`,
+`period_reviews_with_text`, `period_mean_rating`, and the first/last period review
+dates summarize reviews within the selected observed episode interval. Lifetime
+review summaries remain for comparison and must not be mistaken for reviews
+attributable to that license period. Observed inspection intervals are not proven
+operating or ownership intervals. Google-address evidence is recorded separately
+in `google_places_at_address`, `shared_google_address`,
+`google_competitor_blocking_count`, and `google_competitor_evidence_json`.
+Distance fields include `match_distance_min_m`, `match_distance_median_m`,
+`match_distance_max_m`, `match_distance_band`, `extended_distance_match`,
+`house_number_equal`, counts of inspection coordinates beyond 25/50 meters,
+and `coordinate_outlier_flag`.
+Missing-address evidence is recorded in `zip_match_status`, `unit_match_status`,
+`missing_address_evidence_used`, `google_address_recovered`,
+`original_google_zip`, `original_google_unit`, `inspection_zips_json`, and
+`inspection_units_json`.
+The previous secondary datasets, diagnostics, and executed notebooks are preserved
+in `archive/secondary_fuzzy_v1/`, `archive/secondary_fuzzy_v2_periods/`, and
+`archive/secondary_fuzzy_v3_episodes/`, and
+`archive/secondary_fuzzy_v4_shared_addresses/`, and
+`archive/secondary_fuzzy_v5_distance/`. The 252 exact baseline links retain their
+previously verified complete histories.
+
+Diagnostic outputs under `data/reports/secondary_clean/` are:
+
+- `candidate_matches.csv`: nearby candidate pairs, scores, and decisions.
+- `address_evidence.csv`: missing, agreeing, invalid, and conflicting address-field evidence per candidate.
+- `recovered_google_addresses.csv`: original and recovered fields for scoped addresses lacking a ZIP.
+- `distance_comparison.csv`: accepted counts and ambiguity at 25, 50, and 100 meters.
+- `distance_scenario_candidates.csv`: candidate decisions for all three scenarios.
+- `extended_distance_inspections.csv`: every inspection distance for accepted matches beyond 25 meters.
+- `google_address_competitors.csv`: shared-address Google listings and their distinction/ambiguity evidence for each candidate episode.
+- `license_eligibility.csv`: episode counts and eligible-episode counts per license.
+- `episode_eligibility.csv`: each episode's boundaries, eligibility, and exclusions.
+- `inspection_episode_assignments.csv`: every raw inspection and its assigned episode.
+- `place_decisions.csv`: coverage and final decisions for scoped Google places.
+- `build_audit.json`: thresholds, counts, source/output hashes, and validation status.
+
+The notebook requires pandas, NumPy, PyArrow, SciPy, and the existing
+`build_initial_merge.py` normalization helpers. Matching uses Python's standard
+library `difflib`; no additional fuzzy-matching package is needed. This remains
+a retrospective dataset: lifetime aggregates and full-history selection must be
+reworked before prospective prediction. Newly accepted fuzzy links have not been
+manually validated.

@@ -35,7 +35,7 @@ Use **Google reviews plus Chicago inspections** for the primary dataset. Record 
 
 ### Existing profile: useful baseline, not the new cohort
 
-`merge_input_profile.json` reports 179,205 Google metadata rows, 178,204 unique places, 23,096,838 reviews, and 317,961 inspections. Normalized Chicago/IL inspections total 317,328 before restaurant filtering. Inspection dates span January 4, 2010 through October 29, 2026; statewide Google review timestamps end September 8, 2021.
+`archive/early_reports/merge_input_profile.json` reports 179,205 Google metadata rows, 178,204 unique places, 23,096,838 reviews, and 317,961 inspections. Normalized Chicago/IL inspections total 317,328 before restaurant filtering. Inspection dates span January 4, 2010 through October 29, 2026; statewide Google review timestamps end September 8, 2021.
 
 The old 705-place cohort, review deduplication counts, and match-candidate rates in `analyze_merge_inputs.py` are pizza-specific. Recompute them for all Chicago restaurants; do not reuse them as accepted-match counts. Preserve the identity/address cautions in `instructions.txt`, but broaden its pizza-only scope.
 

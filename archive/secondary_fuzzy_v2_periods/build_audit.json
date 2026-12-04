@@ -1,0 +1,52 @@
+{
+  "status": "complete",
+  "policy": "secondary_fuzzy_v2_periods",
+  "grain": "one_restaurant_one_license",
+  "name_threshold": 90.0,
+  "maximum_distance_m": 25.0,
+  "cross_source_exact_street_required": false,
+  "zip_and_unit_equality_required": true,
+  "original_exact_restaurants": 252,
+  "additional_fuzzy_restaurants": 193,
+  "total_restaurants": 445,
+  "summarized_reviews": 187820,
+  "period_summarized_reviews": 184612,
+  "multiple_historical_licenses_allowed": "only_disjoint_observed_inspection_intervals",
+  "period_date_endpoints": "inclusive; shared date blocks acceptance",
+  "restaurants_with_historical_competing_licenses": 115,
+  "previous_policy": "secondary_fuzzy_v1",
+  "previous_output_sha256": "7f82d60fdb6cad94a3e97c8bc18ea753d45b777377974ea7b0db877ace7e9a37",
+  "previous_restaurants": 332,
+  "added_vs_previous": 115,
+  "removed_vs_previous": 2,
+  "fuzzy_links_with_different_street": 22,
+  "candidate_decisions": {
+    "rejected": 2212,
+    "accepted_fuzzy": 193,
+    "ambiguous": 8
+  },
+  "excluded_review_flags_overlap": {
+    "invalid_rating": 0,
+    "missing_user": 0,
+    "identity_conflict": 4,
+    "excluded_any": 4
+  },
+  "manual_validation": "not_performed",
+  "primary_files_unchanged": true,
+  "python_version": "3.13.5",
+  "pandas_version": "2.2.3",
+  "source_hashes": {
+    "Food_Inspections_20261103.csv": "dd96122997336d16548292fed88dd44764878cde19e59b93a4c3fab8025ffbbc",
+    "data\\processed\\initial_exact\\chicago_restaurants.parquet": "70dfde2579a281c72265d827170f751213335aa3331bf0a1a78bf0a7373d435c",
+    "data\\processed\\initial_exact\\place_scope_audit.parquet": "db67644677ce90f8af001e096238aab374dbc129c83268143715ae532519cc04",
+    "data\\processed\\initial_exact\\chicago_restaurant_reviews.parquet": "8bd5fe0c84bd64644b5e07beb7c8eb697abb28d123189909309b6a5ce8660c83",
+    "data\\reports\\initial_merge_accepted_links.csv": "8797814a008c69036142555a418955c44c0ea0f81175e681e23cfcca0215b120"
+  },
+  "output_sha256": "a09472b6c4dae3397bdd322899e646e80536f97acc06492942ca80149480ea0e",
+  "limitations": [
+    "Retrospective whole-history selection",
+    "Uncalibrated fuzzy threshold",
+    "Lifetime aggregates are not historical predictors",
+    "No manual link validation"
+  ]
+}

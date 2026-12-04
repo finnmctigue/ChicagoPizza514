@@ -13,3 +13,13 @@ pytest-cache-files-*/
 
 # Final local datasets; keep the analysis code and dataset description in Git.
 /data/final data/analysis_outputs/
+
+# Oversized merge diagnostics (keep local).
+/archive/secondary_fuzzy_v3_episodes/episode_eligibility.csv
+/archive/secondary_fuzzy_v4_shared_addresses/episode_eligibility.csv
+/archive/secondary_fuzzy_v5_distance/distance_scenario_candidates.csv
+/archive/secondary_fuzzy_v5_distance/episode_eligibility.csv
+/archive/secondary_fuzzy_v6_missing_address/distance_scenario_candidates.csv
+/archive/secondary_fuzzy_v6_missing_address/episode_eligibility.csv
+/data/reports/secondary_clean/distance_scenario_candidates.csv
+/data/reports/secondary_clean/episode_eligibility.csv
